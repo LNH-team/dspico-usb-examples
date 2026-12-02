@@ -72,9 +72,14 @@ void DSPicoUsbInEndpoint::SendUsbBlock(bool startTransfer)
 
         rtos_lockMutex(&gCardMutex);
         {
+            #ifdef ARM9
+            DC_FlushRange(ep->buffer + ep->buffer_offset, length);
+            #endif
             REG_DMA3SAD = (u32)(_buffer + _bufferOffset);
             REG_DMA3DAD = (u32)&REG_MCD1;
-            REG_DMA3CNT = 0xA6400001;
+            // Modified to enable arm9: REG_DMA3CNT = 0xA6400001 for arm7, 0xAE400001 for arm9
+            REG_DMA3CNT = DMACNT_ENABLE | DMACNT_MODE_DS_ROM_XFER | DMACNT_32BIT | DMACNT_REPEAT | DMACNT_DST_MODE_FIXED | DMACNT_COUNT(1);
+
             card_romSetCmd(DSPICO_CMD_USB_WRITE_DATA(_currentDSPicoBuffer, _endpointAddress, startTransfer, length));
             card_romStartXfer(MCCNT1_DIR_WRITE | MCCNT1_RESET_OFF | MCCNT1_CLK_6_7_MHZ | MCCNT1_LEN_512 | MCCNT1_CMD_SCRAMBLE |
                 MCCNT1_LATENCY2(8) | MCCNT1_CLOCK_SCRAMBLER | MCCNT1_READ_DATA_DESCRAMBLE | MCCNT1_LATENCY1(0), false);
