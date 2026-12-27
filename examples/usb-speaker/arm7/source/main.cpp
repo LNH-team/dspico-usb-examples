@@ -407,7 +407,7 @@ bool tud_audio_set_itf_close_EP_cb(uint8_t rhport, const tusb_control_request_t*
 bool tud_audio_set_itf_cb(uint8_t rhport, const tusb_control_request_t* p_request)
 {
     (void)rhport;
-    uint8_t const itf = tu_u16_low(tu_le16toh(p_request->wIndex));
+    //uint8_t const itf = tu_u16_low(tu_le16toh(p_request->wIndex));
     uint8_t const alt = tu_u16_low(tu_le16toh(p_request->wValue));
 
     spk_data_size = 0;
@@ -486,7 +486,7 @@ bool tud_audio_rx_done_pre_read_cb(u8 rhport, u16 n_bytes_received, u8 func_id, 
     while (!sAudioStarted && tud_audio_available() >= AUDIO_STREAM_PLAYER_BLOCK_SAMPLES * 4)
     {
         fillRingBlock(sWriteBlock);
-        sWriteBlock++;
+        sWriteBlock += 1;
 
         if (sWriteBlock == 8)
         {
